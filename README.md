@@ -1,64 +1,135 @@
 # Chansons
 
-Chansons is a Kotlin Android music player project built around a local-first library and an optional licensed Jamendo catalog. It uses a dark, translucent Compose visual system inspired by the broad Liquid Glass aesthetic without Apple assets.
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/chansons_logo.png" alt="Chansons neon soundwave logo" width="220">
+</p>
 
-## Current features
+<p align="center">A local-first Android music player with optional Jamendo discovery and streaming.</p>
 
-- MediaStore library scan for on-device music, with Android's media permission flow. Scanned track metadata is cached in Room; the saved library appears immediately on later launches and refreshes automatically when access is available.
-- Media3 ExoPlayer playback through a `MediaSessionService`, including notification, lock screen, headset controls, shuffle, repeat, seek, and queue navigation.
-- Jamendo v3.0 search for tracks, artists, and albums, with artwork, duration, artist/album drill-down, loading/error states, and paged track results.
-- Jamendo streaming through `/tracks/file` with `action=stream`, Media3 playback, and selectable MP3 96 kbps, MP3 VBR, OGG, and FLAC formats. Each result displays the format in the API response.
-- DownloadManager downloads only when Jamendo returns `audiodownload_allowed=true`; requests use the documented `/tracks/file` endpoint with `action=download`, and DownloadManager follows the provider redirect. Format-aware file extensions, in-app byte progress, cancel/delete, retry from Search, Room metadata, and offline playback are included.
-- Room storage for favorites, editable playlists (add/remove/reorder/rename), downloads, and a saved playback queue / current position / shuffle / repeat state. Restoring the queue requires the user to tap **Resume** and never starts audio automatically.
-- Compose Home, Search, Library, mini-player, Now Playing, and glass-like reusable surfaces.
-- Four-tab navigation for Home, Search, Library, and Playlists, with a persistent mini-player, artwork-led Now Playing view, queue access, and a dedicated Settings screen.
-- Persisted System, Dark, and Light appearance modes; Midnight Purple, Ocean Blue, Emerald Green, Rose Gold, and AMOLED Black palettes; independently selectable accent colors; and a live appearance preview.
-- Home sections for recently played/added tracks, favorites, playlists, albums, and artists. Library views support search, categories, sorting, refresh, and downloaded tracks.
-- Android Back handling across the tab stack, library subpages, and Now Playing; root Back asks before exiting, and finishing the activity leaves the media service in control of active playback.
-- The in-app logo and Android 12+ splash use the supplied **Neon Soundwave Gradient Icon.png** artwork unchanged. Launcher PNGs use a proportional square crop around its neon frame, preserving the full waveform and colors without distortion.
-- Library groupings for albums, artists, and folders, plus local-library statistics.
+## Project overview
 
-## Stack and architecture
+Chansons combines device music playback with an optional Jamendo catalog. The app is built with Kotlin and Jetpack Compose, uses Media3 for playback, and stores library and playback state locally. Online discovery and downloads depend on Jamendo availability and track-specific permissions.
 
-- Kotlin, Jetpack Compose, Material 3, Coroutines and Flow.
-- MVVM-friendly separation: MediaStore and Jamendo data sources, Room DAO/database, Media3 playback service, Compose presentation.
-- Media3 ExoPlayer/MediaSessionService for audio and Android DownloadManager for provider-authorized files.
-- Room for durable music state, with migrations for the saved queue representation and download format metadata.
-- Coil artwork requests are bounded for the Now Playing view; list rows load artwork at their measured size. Lazy lists use stable media IDs or group keys.
-- DataStore stores appearance preferences. Room stores library-related user state and playback memory.
-- MediaStore scans and database work use suspend/IO paths. Player access stays on the service main thread; saved state is written to Room on IO.
+## Features
 
-## Build and install
+### Implemented
 
-1. Install Android Studio with Android SDK Platform 35, Build Tools, and JDK 17.
-2. Open this folder in Android Studio and allow Gradle sync.
-3. Build the debug app with `gradlew.bat assembleDebug` or Android Studio's **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-4. The debug APK will be written to `app/build/outputs/apk/debug/app-debug.apk`.
+- Scan and cache device audio metadata from Android MediaStore.
+- Play local and Jamendo tracks through Media3 ExoPlayer and a MediaSessionService.
+- Background playback with media notification and lock-screen controls.
+- Search Jamendo tracks, artists, and albums; browse paginated results and available metadata.
+- Stream the formats Jamendo returns. Track downloads are offered only when the API reports audiodownload_allowed=true.
+- Save permitted downloads for offline playback; view progress and cancel or retry downloads.
+- Manage favorites, playlists, playback queue, shuffle/repeat settings, and saved playback position.
+- Use Home, Search, Library, Playlists, Settings, and Now Playing screens with dark and light appearance options.
 
-A prebuilt, debug-signed APK is included at [`releases/Chansons-1.2.0-debug.apk`](releases/Chansons-1.2.0-debug.apk). It is suitable for direct installation and testing; a production release should be signed with the publisher's private release key.
+### Screenshots
 
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. The project pins Gradle 8.9 through the checked-in wrapper and compiles with JDK 17. The application label and splash branding are **Chansons**; the existing Android package ID remains `com.auralis.player`.
+Screenshots are not currently included in the repository. Replace these placeholders with captures from the final app when available.
 
-## Jamendo configuration
+| Home | Search | Now Playing |
+| --- | --- | --- |
+| Screenshot placeholder | Screenshot placeholder | Screenshot placeholder |
 
-The project is configured with the client ID supplied for this integration (`14577359`) in the root `gradle.properties`, which Gradle exposes to the app as `BuildConfig.JAMENDO_CLIENT_ID`. Jamendo client IDs identify public API clients; the app does not use a client secret or OAuth. To override the ID for your own Jamendo application, set `JAMENDO_CLIENT_ID` in `%USERPROFILE%\.gradle\gradle.properties` or pass `-PJAMENDO_CLIENT_ID=your_client_id` to Gradle.
+## Technology stack
 
-The provider calls Jamendo’s documented `/tracks`, `/artists`, `/albums`, and `/tracks/file` methods. Search uses the official free-text `search` field for songs and the `namesearch` fields for artists/albums. Track pages use `offset` and `limit`. Album and artist selections load tracks with the documented `album_id` / `artist_id` track filters. Playback and download actions use the official file redirect method.
+- Kotlin, Android SDK 35, Jetpack Compose, Material 3
+- Gradle 8.9 wrapper; Android Gradle Plugin 8.7.3; Kotlin 2.0.21
+- AndroidX Media3 1.5.1 (ExoPlayer and MediaSessionService)
+- Room 2.6.1, DataStore Preferences, Kotlin Coroutines and Flow
+- Android MediaStore and DownloadManager
+- Coil 2.7.0 for artwork
 
-The download action is hidden unless `audiodownload_allowed` is true. The file request uses the requested/returned format and Jamendo’s `/tracks/file` redirect; a stream URL is never used as a download fallback. Jamendo documents `mp31` (96 kbps), `mp32` (VBR), `ogg`, and `flac`; a specific track may not be available in every format. See the official docs for [tracks](https://developer.jamendo.com/v3.0/tracks), [artists](https://developer.jamendo.com/v3.0/artists), [albums](https://developer.jamendo.com/v3.0/albums), and [tracks/file](https://developer.jamendo.com/v3.0/tracks/file).
+## Architecture
 
-## Audio compatibility
+The project keeps the platform integrations and persistent data separate from the Compose UI:
 
-Playback relies on Android platform decoders through Media3. Common MP3, AAC/M4A, FLAC, WAV, Ogg Vorbis, and Opus-in-Ogg files are supported on many Android devices, subject to OS/device decoder support. ALAC and AIFF compatibility varies. The project does not bundle FFmpeg codecs yet. Sample rate and bit depth depend on the source, Android audio path, and connected output device; Chansons does not claim bit-perfect output. USB DAC behavior depends on Android and device support.
+- <code>app/src/main/java/com/auralis/player/MainActivity.kt</code> — Compose screens and app navigation.
+- <code>data/</code> — MediaStore scanning, Room entities/DAO/database, and appearance preferences.
+- <code>online/MusicProvider.kt</code> — Jamendo API implementation and provider data models.
+- <code>playback/</code> — Media3 playback service and download completion handling.
+- <code>app/src/main/res/</code> — app branding, launcher icons, themes, and strings.
 
-## Limitations and validation
+The UI uses MVVM-friendly separation, but this project does not currently have a dedicated ViewModel for every screen. The root Gradle project is named Chansons. The Android namespace and application ID remain <code>com.auralis.player</code>; the <code>AuralisApp</code> class, <code>Theme.Auralis</code> resource names, and Room database file name <code>auralis.db</code> are retained for compatibility with existing installs and saved data.
 
-- API credentials are user supplied; Jamendo streaming availability and download permission vary by track and provider policy.
-- Android SDK Platform 35 and Build Tools 35 are required for local builds. The current debug build compiles successfully against the installed SDK.
-- Branding validation: `assembleDebug` succeeded; APK metadata reports application label `Chansons` and package ID `com.auralis.player`. The in-app logo and splash use the uploaded PNG unchanged; the launcher assets are derived proportionally from that same artwork. Launcher mask and shadow rendering can vary by device. The Android 12+ splash resources are included in the APK.
-- Runtime validation for this integration covered successful debug assembly and install, Room migration on update, live track/artist/album search with artwork and permission fields, and live playback through `/tracks/file` in Media3. The MediaSession stayed in `PLAYING` when switching to Library. One explicitly permitted MP3 VBR track completed through the app’s DownloadManager request, appeared as **Ready offline**, and played with emulator Wi-Fi disabled. A query with Wi-Fi and mobile data disabled displayed Jamendo’s DNS/network error in Search. API responses for all four advertised formats were checked. Earlier checks covered the MediaStore WAV playback and background notification path.
-- The test device returned a downloadable track with `audiodownload_allowed=true`; Search also rendered a `STREAM` result without a Download action when the provider denied downloads. Network and track availability vary by request and region.
-- Album/artist/folder grouping and library statistics are based on scanned local files. Recently played is currently the last active track, not a full play-history report.
-- A coarse emulator `dumpsys gfxinfo` sample during tab navigation recorded 44 frames, 5 janky frames (11.4%), 34 ms median and 77 ms 90th percentile. This is still janky and the small emulator sample is not representative of a phone. Android Studio CPU/memory profiling, large-library scrolling, and low-end-device validation remain outstanding. Changes in this pass reduce repeated row gradients, use stable lazy keys, bound Now Playing artwork, clean up player listeners, memoize local groupings, and keep database/file work off the main thread; they are not a claim that the lag is fully resolved.
-- Bluetooth, calls/audio-focus interruptions, application-reopen restoration, and USB DAC/Hi-Res output still need real-device checks. The emulator stream/download verification used MP3 VBR; the other API formats were response-checked but not all decoded end-to-end by the emulator.
-- No bit-perfect output or unsupported codec behavior is promised; both depend on Android hardware/software support.
+## Download and install the APK
+
+The repository includes a debug-signed APK at [releases/Chansons-1.2.0-debug.apk](releases/Chansons-1.2.0-debug.apk). The same artifact is attached to the [Chansons 1.2.0 GitHub Release](https://github.com/rahulkumarreddy21/Chansons/releases/tag/v1.2.0).
+
+This APK is signed with the Android debug key for installation and testing. It is not a production release signed with a publisher key. Download the APK, allow installation from the browser or file manager if Android asks, and install it. Builds signed with a different key cannot update one another without uninstalling the existing app first.
+
+## Build from source
+
+Requirements:
+
+- Android Studio with Android SDK Platform 35 and Build Tools 35
+- JDK 17
+
+Open the repository in Android Studio and allow Gradle sync, or run the wrapper from the project root:
+
+- Windows: <code>.\gradlew.bat assembleDebug</code>
+- macOS/Linux: <code>./gradlew assembleDebug</code>
+
+The generated APK is at <code>app/build/outputs/apk/debug/app-debug.apk</code>. The checked-in APK under <code>releases/</code> is the already verified debug-signed artifact; rebuilding does not replace that release file.
+
+## Jamendo API configuration
+
+Online catalog access uses the public Jamendo API v3.0 client ID configured as <code>JAMENDO_CLIENT_ID</code> in the root <code>gradle.properties</code>. The included value is <code>14577359</code>, a public client identifier, not a client secret. No OAuth or client secret is used.
+
+To use a different public client ID, set <code>JAMENDO_CLIENT_ID</code> in your Gradle user properties (<code>%USERPROFILE%\.gradle\gradle.properties</code> on Windows or <code>~/.gradle/gradle.properties</code> on macOS/Linux), or pass <code>-PJAMENDO_CLIENT_ID=your_client_id</code> to Gradle. Do not place secrets or private signing credentials in the repository.
+
+The integration uses Jamendo's documented tracks, artists, albums, and tracks/file methods. Search, playback, and downloads are subject to the provider's availability, terms, and track-specific permissions. A download is offered only when audiodownload_allowed is true.
+
+## Audio formats and quality
+
+Jamendo may return MP3 96 kbps, MP3 VBR, OGG, or FLAC, depending on the track and request. The app uses the returned format; not every track is available in every format.
+
+Local playback uses Android's platform decoders through Media3. Common MP3, AAC/M4A, FLAC, WAV, Ogg Vorbis, and Opus-in-Ogg files may work depending on Android version and device decoder support. ALAC and AIFF compatibility varies. No bundled FFmpeg extension is included. Output sample rate, bit depth, USB DAC behavior, and conversion depend on Android and the connected hardware. Chansons does not claim bit-perfect playback.
+
+## Android permissions
+
+| Permission | Purpose |
+| --- | --- |
+| INTERNET | Search and stream from Jamendo. |
+| READ_MEDIA_AUDIO | Read the local music library on Android 13 and newer. |
+| READ_EXTERNAL_STORAGE (up to Android 12) | Read the local music library on older Android versions. |
+| FOREGROUND_SERVICE and FOREGROUND_SERVICE_MEDIA_PLAYBACK | Keep an active playback session running in the background. |
+| POST_NOTIFICATIONS | Show playback and download notifications where required by Android. |
+
+Android may prompt for media or notification access at runtime. Local-library scanning requires audio access. Denying it leaves local scanning unavailable, but does not change the package ID or delete previously saved app data.
+
+## Testing status
+
+### Verified in this repository audit
+
+- A clean shallow checkout of GitHub `main` resolved dependencies and completed `gradlew.bat assembleDebug --refresh-dependencies` successfully with the Gradle 8.9 wrapper and Android SDK 35.
+- The generated APK contains a manifest and DEX bytecode. Its metadata is package ID `com.auralis.player`, version `1.2.0` (version code 5), and app label `Chansons`; Android v2 APK signature verification passed.
+- The checked-in APK in `releases/` also passed ZIP integrity and signature verification and reports the same package ID, version, and label. It was not replaced during this audit.
+- The repository diff passed `git diff --check`. The audit did not run a full device runtime test or an automated app test suite.
+
+### Earlier development runtime checks
+
+The development notes accompanying the existing project report Jamendo search, MP3 VBR streaming, a provider-permitted MP3 VBR download and offline playback, MediaStore WAV playback, background notification playback, and a network-error state. These checks were performed during development and are not being repeated as part of the documentation and release-preparation pass.
+
+### Still requires broader validation
+
+- Automated unit and instrumentation coverage; the repository currently has no test source sets or CI workflow.
+- Device-by-device verification of permission denial, Bluetooth/headset controls, audio-focus interruptions and calls.
+- End-to-end playback of every provider format and local ALAC/AIFF content.
+- High-resolution output, USB DAC behavior, and bit-perfect output.
+- Performance profiling and large-library testing on a range of physical devices.
+
+## Known limitations and future improvements
+
+- Online playback and downloads depend on Jamendo API behavior, track availability, and licensing flags.
+- Codec support depends on Android and device decoders; FFmpeg is not bundled.
+- Recently played currently reflects the saved active track, not a complete listening-history report.
+- The project has no automated test suite or CI workflow yet.
+
+Potential next steps are to add automated tests and CI, capture real-device screenshots, move remaining screen orchestration into dedicated ViewModels, validate broader decoder and audio-focus behavior, and profile large libraries on physical devices.
+
+## Security and license
+
+The Jamendo client ID in this project is public API identification. There is no client secret, OAuth secret, signing key, or local.properties file in the project snapshot. Local Gradle state, build outputs, IDE settings, environment files, and signing material are excluded by .gitignore.
+
+No license file is currently included.

@@ -12,6 +12,12 @@ app/release/
 *.log
 Thumbs.db
 .DS_Store
+# Local secrets and signing material.
+.env*
+secret.properties
+keystore.properties
+*.jks
+*.keystore
 # Root-level screenshots and visual review artifacts; app artwork under app/ is tracked.
 /*.png
 /*.jpg
