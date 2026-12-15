@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.Auralis.Base" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/auralis_mint</item>
+        <item name="android:windowBackground">@color/chansons_black</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/chansons_black</item>
+    </style>
+    <style name="Theme.Auralis" parent="@style/Theme.Auralis.Base" />
+</resources>

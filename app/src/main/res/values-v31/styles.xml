@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Auralis" parent="@style/Theme.Auralis.Base">
+        <item name="android:windowSplashScreenBackground">@color/chansons_black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/chansons_logo</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/chansons_black</item>
+    </style>
+</resources>
