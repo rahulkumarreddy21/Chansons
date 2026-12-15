@@ -10,6 +10,8 @@
 
 Chansons combines device music playback with an optional Jamendo catalog. The app is built with Kotlin and Jetpack Compose, uses Media3 for playback, and stores library and playback state locally. Online discovery and downloads depend on Jamendo availability and track-specific permissions.
 
+The launcher icon uses the purple-to-cyan gradient artwork. The app header and Android launch splash use the separate black-background waveform artwork supplied for in-app branding.
+
 ## Features
 
 ### Implemented
@@ -54,7 +56,7 @@ The UI uses MVVM-friendly separation, but this project does not currently have a
 
 ## Download and install the APK
 
-The repository includes a debug-signed APK at [releases/Chansons-1.2.0-debug.apk](releases/Chansons-1.2.0-debug.apk). The same artifact is attached to the [Chansons 1.2.0 GitHub Release](https://github.com/rahulkumarreddy21/Chansons/releases/tag/v1.2.0).
+The repository includes a debug-signed APK at [releases/Chansons-1.2.0-debug.apk](releases/Chansons-1.2.0-debug.apk). No formal GitHub Release is currently published; use this repository APK or build from source.
 
 This APK is signed with the Android debug key for installation and testing. It is not a production release signed with a publisher key. Download the APK, allow installation from the browser or file manager if Android asks, and install it. Builds signed with a different key cannot update one another without uninstalling the existing app first.
 
@@ -70,7 +72,7 @@ Open the repository in Android Studio and allow Gradle sync, or run the wrapper 
 - Windows: <code>.\gradlew.bat assembleDebug</code>
 - macOS/Linux: <code>./gradlew assembleDebug</code>
 
-The generated APK is at <code>app/build/outputs/apk/debug/app-debug.apk</code>. The checked-in APK under <code>releases/</code> is the already verified debug-signed artifact; rebuilding does not replace that release file.
+The generated APK is at <code>app/build/outputs/apk/debug/app-debug.apk</code>. The checked-in APK is debug-signed for testing. Rebuild from the current source to ensure it includes the latest branding assets.
 
 ## Jamendo API configuration
 
@@ -102,10 +104,10 @@ Android may prompt for media or notification access at runtime. Local-library sc
 
 ### Verified in this repository audit
 
-- A clean shallow checkout of GitHub `main` resolved dependencies and completed `gradlew.bat assembleDebug --refresh-dependencies` successfully with the Gradle 8.9 wrapper and Android SDK 35.
-- The generated APK contains a manifest and DEX bytecode. Its metadata is package ID `com.auralis.player`, version `1.2.0` (version code 5), and app label `Chansons`; Android v2 APK signature verification passed.
-- The checked-in APK in `releases/` also passed ZIP integrity and signature verification and reports the same package ID, version, and label. It was not replaced during this audit.
-- The repository diff passed `git diff --check`. The audit did not run a full device runtime test or an automated app test suite.
+- A clean checkout resolved dependencies and completed `gradlew.bat assembleDebug --refresh-dependencies` before the branding update, then completed `gradlew.bat assembleDebug` after the in-app logo update using Gradle 8.9 and Android SDK 35.
+- The checked-in APK passed ZIP integrity and signature verification and reports package ID `com.auralis.player`, version `1.2.0` (version code 5), and app label `Chansons`. It may predate the latest in-app logo update.
+- The updated source completed `assembleDebug` successfully and the resulting local APK passed metadata, ZIP integrity, and signature checks. The audit did not run a full device runtime test or an automated app test suite.
+- `git diff --check` passed. This audit did not run a full device runtime test or an automated app test suite.
 
 ### Earlier development runtime checks
 
